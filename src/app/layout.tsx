@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
-  title: "Email Daily Summary (Outlook + Gmail)",
+  title: "Today's Inbox",
   description: "See how many emails you received today and who sent them across Outlook and Gmail.",
 };
 

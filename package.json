@@ -3,9 +3,9 @@
   "version": "1.0.0",
   "description": "Outlook daily email summary dashboard",
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --hostname localhost",
     "build": "next build",
-    "start": "next start",
+    "start": "next start --hostname localhost",
     "lint": "eslint ."
   },
   "keywords": [],

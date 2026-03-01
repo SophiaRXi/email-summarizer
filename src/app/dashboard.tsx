@@ -55,6 +55,14 @@ export default function Dashboard({
   const topSenders = useMemo(() => summary?.senders.slice(0, 10) ?? [], [summary]);
   const activeProviderConnected = provider === "outlook" ? outlookConnected : gmailConnected;
   const connectedCount = Number(outlookConnected) + Number(gmailConnected);
+  const activeProviderName = provider === "outlook" ? "Outlook" : "Gmail";
+  const noSenderMessage = !activeProviderConnected
+    ? `No sender data yet. Connect ${activeProviderName}, then fetch today's summary.`
+    : !summary
+      ? "No sender data yet. Fetch today's summary to load senders."
+      : summary.totalEmails === 0
+        ? `No emails found today in ${activeProviderName}. Try again later or switch providers.`
+        : "No sender data available right now.";
 
   useEffect(() => {
     const storedTheme = window.localStorage.getItem("email-summary-theme");
@@ -135,7 +143,7 @@ export default function Dashboard({
     <main className="container">
       <header className="pageHeader">
         <div>
-          <h1>Email Daily Summary</h1>
+          <h1 className="heroTitle">Today&apos;s Inbox</h1>
           <p className="subtitle">
             Connect Outlook and/or Gmail, fetch today&apos;s sender breakdown, then open sender snapshots for quick reading.
           </p>
@@ -164,13 +172,13 @@ export default function Dashboard({
             <option value="gmail">Gmail</option>
           </select>
           <button className="button primary" type="button" onClick={fetchSummary} disabled={!activeProviderConnected || isLoading}>
-            {isLoading ? "Fetching..." : "Fetch today summary"}
+            {isLoading ? "Fetching..." : "Fetch today's summary"}
           </button>
         </div>
         <p className="toolbarHint">
           {activeProviderConnected
-            ? `${provider === "outlook" ? "Outlook" : "Gmail"} is connected and ready.`
-            : `${provider === "outlook" ? "Outlook" : "Gmail"} is not connected yet.`}
+            ? `${activeProviderName} is connected and ready.`
+            : `${activeProviderName} is not connected yet.`}
         </p>
       </section>
 
@@ -226,11 +234,11 @@ export default function Dashboard({
         <section className="card topSendersCard compactCard glassCard">
           <h2>Top Senders</h2>
           <p className="topSendersStat">
-            Total emails received today in {provider === "outlook" ? "Outlook" : "Gmail"}:{" "}
+            Total emails received today in {activeProviderName}:{" "}
             <strong>{summary?.totalEmails ?? 0}</strong>
           </p>
           {topSenders.length === 0 ? (
-            <p className="empty">No sender data yet. Connect your provider and fetch summary.</p>
+            <p className="empty">{noSenderMessage}</p>
           ) : (
             <ul className="senderList senderListScrollable">
               {topSenders.map((sender) => (
