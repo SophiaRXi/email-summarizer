@@ -21,7 +21,6 @@ type SenderEmailSummary = {
 };
 
 type DashboardProps = {
-  connected: boolean;
   authError?: string;
   outlookConnected: boolean;
   outlookEmail?: string;
@@ -35,7 +34,6 @@ type Provider = "outlook" | "gmail";
 type Theme = "dark" | "light";
 
 export default function Dashboard({
-  connected,
   authError,
   outlookConnected,
   outlookEmail,
@@ -55,6 +53,8 @@ export default function Dashboard({
   const [theme, setTheme] = useState<Theme>("dark");
 
   const topSenders = useMemo(() => summary?.senders.slice(0, 10) ?? [], [summary]);
+  const activeProviderConnected = provider === "outlook" ? outlookConnected : gmailConnected;
+  const connectedCount = Number(outlookConnected) + Number(gmailConnected);
 
   useEffect(() => {
     const storedTheme = window.localStorage.getItem("email-summary-theme");
@@ -133,44 +133,59 @@ export default function Dashboard({
 
   return (
     <main className="container">
-      <h1>Email Daily Summary</h1>
-      <p className="subtitle">
-        Connect Outlook and/or Gmail, then fetch today&apos;s sender breakdown for the selected provider.
-      </p>
-
-      <div className="actions">
-        <label className="providerLabel" htmlFor="provider-select">
-          Provider
-        </label>
-        <select
-          id="provider-select"
-          className="providerSelect"
-          value={provider}
-          onChange={(event) => setProvider(event.target.value as Provider)}
-        >
-          <option value="outlook">Outlook</option>
-          <option value="gmail">Gmail</option>
-        </select>
-        <button
-          className="button primary"
-          type="button"
-          onClick={fetchSummary}
-          disabled={!(provider === "outlook" ? outlookConnected : gmailConnected) || isLoading}
-        >
-          {isLoading ? "Fetching..." : "Fetch Today Summary"}
-        </button>
+      <header className="pageHeader">
+        <div>
+          <h1>Email Daily Summary</h1>
+          <p className="subtitle">
+            Connect Outlook and/or Gmail, fetch today&apos;s sender breakdown, then open sender snapshots for quick reading.
+          </p>
+          <div className="headerMeta">
+            <span className="metaPill">{connectedCount}/2 providers connected</span>
+            <span className="metaPill">{provider === "outlook" ? "Outlook active" : "Gmail active"}</span>
+          </div>
+        </div>
         <button className="button tertiary" type="button" onClick={toggleTheme}>
           {theme === "dark" ? "Light mode" : "Dark mode"}
         </button>
-      </div>
+      </header>
+
+      <section className="card toolbarCard glassCard">
+        <div className="toolbarRow">
+          <label className="providerLabel" htmlFor="provider-select">
+            Active provider
+          </label>
+          <select
+            id="provider-select"
+            className="providerSelect"
+            value={provider}
+            onChange={(event) => setProvider(event.target.value as Provider)}
+          >
+            <option value="outlook">Outlook</option>
+            <option value="gmail">Gmail</option>
+          </select>
+          <button className="button primary" type="button" onClick={fetchSummary} disabled={!activeProviderConnected || isLoading}>
+            {isLoading ? "Fetching..." : "Fetch today summary"}
+          </button>
+        </div>
+        <p className="toolbarHint">
+          {activeProviderConnected
+            ? `${provider === "outlook" ? "Outlook" : "Gmail"} is connected and ready.`
+            : `${provider === "outlook" ? "Outlook" : "Gmail"} is not connected yet.`}
+        </p>
+      </section>
 
       <div className="providerGrid">
-        <section className="card">
-          <h2>Outlook</h2>
-          <p className={outlookConnected ? "status connected" : "status disconnected"}>
+        <section className="card glassCard">
+          <h2 className="providerTitleRow">
+            <span>Outlook</span>
+            <span className={outlookConnected ? "statusBadge connected" : "statusBadge disconnected"}>
+              {outlookConnected ? "Connected" : "Not connected"}
+            </span>
+          </h2>
+          <p className="providerMeta">
             {outlookConnected
-              ? `Connected${outlookEmail ? ` as ${outlookName || outlookEmail} (${outlookEmail})` : ""}`
-              : "Not connected"}
+              ? `${outlookName || outlookEmail || "Account connected"}${outlookEmail ? ` (${outlookEmail})` : ""}`
+              : "No account connected yet."}
           </p>
           <div className="actions providerActions">
             <a className="button" href="/api/auth/login">
@@ -182,10 +197,17 @@ export default function Dashboard({
           </div>
         </section>
 
-        <section className="card">
-          <h2>Gmail</h2>
-          <p className={gmailConnected ? "status connected" : "status disconnected"}>
-            {gmailConnected ? `Connected${gmailEmail ? ` as ${gmailName || gmailEmail} (${gmailEmail})` : ""}` : "Not connected"}
+        <section className="card glassCard">
+          <h2 className="providerTitleRow">
+            <span>Gmail</span>
+            <span className={gmailConnected ? "statusBadge connected" : "statusBadge disconnected"}>
+              {gmailConnected ? "Connected" : "Not connected"}
+            </span>
+          </h2>
+          <p className="providerMeta">
+            {gmailConnected
+              ? `${gmailName || gmailEmail || "Account connected"}${gmailEmail ? ` (${gmailEmail})` : ""}`
+              : "No account connected yet."}
           </p>
           <div className="actions providerActions">
             <a className="button" href="/api/auth/google/login">
@@ -198,37 +220,35 @@ export default function Dashboard({
         </section>
       </div>
 
-      <p className={connected ? "status connected" : "status disconnected"}>
-        {connected ? "At least one provider is connected." : "No providers connected yet."}
-      </p>
-
       {error ? <p className="error">Error: {error}</p> : null}
 
-      <section className="card">
-        <h2>Total Emails Today ({provider === "outlook" ? "Outlook" : "Gmail"})</h2>
-        <p className="total">{summary?.totalEmails ?? 0}</p>
-      </section>
+      <div className="insightsGrid">
+        <section className="card topSendersCard compactCard glassCard">
+          <h2>Top Senders</h2>
+          <p className="topSendersStat">
+            Total emails received today in {provider === "outlook" ? "Outlook" : "Gmail"}:{" "}
+            <strong>{summary?.totalEmails ?? 0}</strong>
+          </p>
+          {topSenders.length === 0 ? (
+            <p className="empty">No sender data yet. Connect your provider and fetch summary.</p>
+          ) : (
+            <ul className="senderList senderListScrollable">
+              {topSenders.map((sender) => (
+                <li key={sender.email} className="senderItem">
+                  <button className="senderButton" type="button" onClick={() => fetchSenderSummaries(sender)}>
+                    <span className="senderName">{sender.name}</span>
+                    <span className="senderEmail">{sender.email}</span>
+                    <span className="senderHint">Click to view snapshots</span>
+                  </button>
+                  <span className="count">{sender.count}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
 
-      <section className="card">
-        <h2>Top Senders</h2>
-        {topSenders.length === 0 ? (
-          <p className="empty">No sender data yet. Connect Outlook and fetch your summary.</p>
-        ) : (
-          <ul className="senderList">
-            {topSenders.map((sender) => (
-              <li key={sender.email} className="senderItem">
-                <button className="senderButton" type="button" onClick={() => fetchSenderSummaries(sender)}>
-                  <span className="senderName">{sender.name}</span>
-                  <span className="senderEmail">{sender.email}</span>
-                </button>
-                <span className="count">{sender.count}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <section className="card">
+      <section className="card glassCard">
         <h2>Sender Email Snapshots</h2>
         {!selectedSender ? (
           <p className="empty">Click a sender above to view one-sentence summaries from today&apos;s emails.</p>
@@ -243,13 +263,15 @@ export default function Dashboard({
                 <p className="messageSubject">{email.subject}</p>
                 <p className="messageMeta">{new Date(email.receivedAt).toLocaleString()}</p>
                 <p className="messageSummary">{email.summary}</p>
-                <button
-                  className="readMoreButton"
-                  type="button"
-                  onClick={() => toggleExpanded(`${email.subject}-${email.receivedAt}-${index}`)}
-                >
-                  {expandedEmails[`${email.subject}-${email.receivedAt}-${index}`] ? "Show less" : "Read more"}
-                </button>
+                <div className="messageActions">
+                  <button
+                    className="readMoreButton"
+                    type="button"
+                    onClick={() => toggleExpanded(`${email.subject}-${email.receivedAt}-${index}`)}
+                  >
+                    {expandedEmails[`${email.subject}-${email.receivedAt}-${index}`] ? "Show less" : "Read more"}
+                  </button>
+                </div>
                 {expandedEmails[`${email.subject}-${email.receivedAt}-${index}`] ? (
                   <p className="messageFullText">{email.fullText}</p>
                 ) : null}

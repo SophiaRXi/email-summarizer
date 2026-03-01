@@ -13,12 +13,10 @@ export default async function HomePage({ searchParams }: PageProps) {
     readSession("gmail"),
     searchParams,
   ]);
-  const connected = Boolean(outlookSession?.accessToken || gmailSession?.accessToken);
   const authError = params.error ? decodeURIComponent(params.error) : undefined;
 
   return (
     <Dashboard
-      connected={connected}
       authError={authError}
       outlookConnected={Boolean(outlookSession?.accessToken)}
       outlookEmail={outlookSession?.accountEmail}
