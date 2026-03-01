@@ -1,0 +1,269 @@
+:root {
+  color-scheme: dark;
+  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  --bg: #0b1020;
+  --text: #e8ecff;
+  --subtitle: #b9c1e9;
+  --card-bg: #151b34;
+  --card-border: #2a3563;
+  --row-border: #283059;
+  --button-bg: #2e3f8f;
+  --button-secondary-bg: #434a69;
+  --button-primary-bg: #3a8a52;
+  --button-tertiary-bg: #5c4ab0;
+  --button-text: #f8f9ff;
+  --status-connected: #95e0a9;
+  --status-disconnected: #ffba8f;
+  --error-border: #a53e34;
+  --error-bg: #371f22;
+  --error-text: #ffcbc8;
+  --muted-text: #aeb8df;
+  --readmore-border: #e08f2b;
+  --readmore-bg: #3f2b10;
+  --readmore-text: #ffd9a8;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f5f7ff;
+  --text: #101733;
+  --subtitle: #485379;
+  --card-bg: #ffffff;
+  --card-border: #d4dcff;
+  --row-border: #d6ddf8;
+  --button-bg: #3148b0;
+  --button-secondary-bg: #6a7392;
+  --button-primary-bg: #287547;
+  --button-tertiary-bg: #6d52d0;
+  --button-text: #ffffff;
+  --status-connected: #1a7b3f;
+  --status-disconnected: #b35a1f;
+  --error-border: #e2a5a0;
+  --error-bg: #ffe9e7;
+  --error-text: #7c2d28;
+  --muted-text: #55608a;
+  --readmore-border: #cc7a13;
+  --readmore-bg: #fff1df;
+  --readmore-text: #9a5200;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.container {
+  margin: 0 auto;
+  max-width: 900px;
+  padding: 2rem 1rem 4rem;
+}
+
+h1 {
+  margin-bottom: 0.5rem;
+}
+
+.subtitle {
+  margin-top: 0;
+  color: var(--subtitle);
+}
+
+.actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin: 1.5rem 0;
+  align-items: center;
+}
+
+.providerLabel {
+  font-size: 0.95rem;
+  color: var(--subtitle);
+}
+
+.providerSelect {
+  border: 1px solid var(--card-border);
+  background: var(--card-bg);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 0.55rem 0.7rem;
+}
+
+.providerGrid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+}
+
+.providerActions {
+  margin: 0.75rem 0 0;
+}
+
+.button {
+  border: none;
+  border-radius: 10px;
+  padding: 0.65rem 1rem;
+  font-size: 0.95rem;
+  text-decoration: none;
+  cursor: pointer;
+  background: var(--button-bg);
+  color: var(--button-text);
+}
+
+.button.secondary {
+  background: var(--button-secondary-bg);
+}
+
+.button.primary {
+  background: var(--button-primary-bg);
+}
+
+.button.tertiary {
+  background: var(--button-tertiary-bg);
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.status {
+  margin-top: 0;
+  margin-bottom: 1.25rem;
+}
+
+.status.connected {
+  color: var(--status-connected);
+}
+
+.status.disconnected {
+  color: var(--status-disconnected);
+}
+
+.error {
+  border: 1px solid var(--error-border);
+  background: var(--error-bg);
+  color: var(--error-text);
+  border-radius: 8px;
+  padding: 0.75rem;
+}
+
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 1rem;
+  margin-top: 1rem;
+}
+
+.total {
+  font-size: 2.3rem;
+  font-weight: 700;
+  margin: 0.25rem 0 0;
+}
+
+.empty {
+  color: var(--muted-text);
+}
+
+.senderList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.senderItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border: 1px solid var(--row-border);
+  border-radius: 8px;
+  padding: 0.6rem 0.75rem;
+}
+
+.senderButton {
+  all: unset;
+  display: block;
+  cursor: pointer;
+  flex: 1;
+}
+
+.senderName {
+  margin: 0;
+  font-weight: 600;
+  display: block;
+}
+
+.senderEmail {
+  margin: 0.2rem 0 0;
+  color: var(--muted-text);
+  font-size: 0.9rem;
+  display: block;
+}
+
+.count {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.messageList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.7rem;
+}
+
+.messageItem {
+  border: 1px solid var(--row-border);
+  border-radius: 8px;
+  padding: 0.65rem 0.75rem;
+  overflow: hidden;
+}
+
+.messageSubject {
+  margin: 0;
+  font-weight: 600;
+}
+
+.messageMeta {
+  margin: 0.2rem 0 0;
+  font-size: 0.85rem;
+  color: var(--muted-text);
+}
+
+.messageSummary {
+  margin: 0.5rem 0 0;
+  color: var(--text);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.65;
+}
+
+.readMoreButton {
+  margin-top: 0.5rem;
+  border: 1px solid var(--readmore-border);
+  background: var(--readmore-bg);
+  color: var(--readmore-text);
+  border-radius: 8px;
+  padding: 0.35rem 0.6rem;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.messageFullText {
+  margin: 0.6rem 0 0;
+  color: var(--text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  max-width: 100%;
+  line-height: 1.8;
+}
